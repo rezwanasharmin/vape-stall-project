@@ -12,20 +12,37 @@ import { WellnessSection } from '@/components/home/WellnessSection';
 import { FAQSection } from '@/components/home/FAQSection';
 import { OfficialStatusSection } from '@/components/home/OfficialStatusSection';
 import { InsightsSection } from '@/components/home/InsightsSection';
-import { products, newArrivalProducts, mostPopularProducts, topRatedProducts } from '@/data/products';
+import { getProducts } from '@/lib/products';
+import {
+  products as fallbackProducts,
+  newArrivalProducts as fallbackNewArrivals,
+  mostPopularProducts as fallbackMostPopular,
+  topRatedProducts as fallbackTopRated,
+} from '@/data/products';
 
-export default function HomePage() {
+export const dynamic = 'force-dynamic';
+
+export default async function HomePage() {
+  const dbProducts = await getProducts();
+  const hasDb = dbProducts && dbProducts.length > 10;
+
+  // Dynamically slice real products from Supabase database
+  const mainProducts = hasDb ? dbProducts.slice(0, 8) : fallbackProducts;
+  const newArrivals = hasDb ? dbProducts.slice(8, 16) : fallbackNewArrivals;
+  const mostPopular = hasDb ? dbProducts.slice(16, 24) : fallbackMostPopular;
+  const topRated = hasDb ? dbProducts.slice(24, 32) : fallbackTopRated;
+
   return (
     <div>
       <HeroSlider />
       <CategoryGrid />
       <FeaturesBar />
-      <ProductSection products={products} />
-      <NewArrivalsSection products={newArrivalProducts} />
+      <ProductSection products={mainProducts} />
+      <NewArrivalsSection products={newArrivals} />
       <BrandsSection />
-      <MostPopularSection products={mostPopularProducts} />
+      <MostPopularSection products={mostPopular} />
       <PromoBanner />
-      <TopRatedSection products={topRatedProducts} />
+      <TopRatedSection products={topRated} />
       <WellnessSection />
       <FAQSection />
       <OfficialStatusSection />
@@ -33,4 +50,3 @@ export default function HomePage() {
     </div>
   );
 }
-
