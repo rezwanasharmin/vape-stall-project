@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useSearchParams, useParams, usePathname } from 'next/navigation';
 import { shopProducts } from '@/data/shopProducts';
 import { offerProducts } from '@/data/offerProducts';
+import { getProducts } from '@/lib/products';
 import { Product } from '@/types';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
@@ -54,9 +55,26 @@ function ShopContent() {
     );
   }, [slug, pathname]);
 
+  const [supabaseProducts, setSupabaseProducts] = useState<Product[]>([]);
+
+  useEffect(() => {
+    let isMounted = true;
+    getProducts().then((prods) => {
+      if (isMounted && prods && prods.length > 0) {
+        setSupabaseProducts(prods);
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   const baseProducts = useMemo(() => {
-    return isOffersCollection ? offerProducts : shopProducts;
-  }, [isOffersCollection]);
+    const list = supabaseProducts.length > 0 ? supabaseProducts : (isOffersCollection ? offerProducts : shopProducts);
+    return isOffersCollection
+      ? list.filter((p) => p.badge === 'Offer' || p.badge === 'Sale' || (p.comparePrice && p.comparePrice > p.price))
+      : list;
+  }, [supabaseProducts, isOffersCollection]);
 
   const defaultMaxPrice = isOffersCollection ? '675.00' : '750.00';
   const defaultMaxPriceNum = isOffersCollection ? 675 : 750;

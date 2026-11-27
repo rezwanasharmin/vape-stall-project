@@ -32,3 +32,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# data & media
+sheet_data.csv
+*.mp4
+

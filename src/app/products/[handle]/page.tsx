@@ -27,6 +27,7 @@ import { useCart } from '@/context/CartContext';
 import { ProductCard } from '@/components/product/ProductCard';
 import { FAQSection } from '@/components/home/FAQSection';
 import { Product } from '@/types';
+import { getProductByHandle } from '@/lib/products';
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -66,10 +67,28 @@ export default function ProductDetailPage() {
     description: `Buy ${wp.title} in UAE online from Vape Stall. Guaranteed 100% authentic with fast same-day delivery in Dubai, Abu Dhabi, and across all UAE Emirates.`
   }));
 
+  const [dbProduct, setDbProduct] = useState<Product | null>(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    async function fetchDb() {
+      if (!slugifiedHandle) return;
+      const res = await getProductByHandle(slugifiedHandle);
+      if (isMounted && res.product) {
+        setDbProduct(res.product);
+      }
+    }
+    fetchDb();
+    return () => {
+      isMounted = false;
+    };
+  }, [slugifiedHandle]);
+
   // Find product across all product sources
   const allProducts: Product[] = [...products, ...shopProducts, ...offerProducts, ...wellnessAdapted];
 
   const product =
+    dbProduct ||
     allProducts.find((p) => {
       const pHandle = (p.handle || '').toLowerCase();
       const pSlug = pHandle.replace(/[\s_]+/g, '-');
@@ -1184,25 +1203,34 @@ export default function ProductDetailPage() {
               ) : (
                 /* DYNAMIC GENERIC PRODUCT DESCRIPTION */
                 <div className="space-y-6 text-[#374151] text-sm leading-relaxed">
-                  <h1 className="text-xl sm:text-2xl font-extrabold text-center text-[#25406f]">
-                    Buy {product.name} in UAE – 100% Authentic Online Vape Store
-                  </h1>
-                  <p>
-                    {product.description ||
-                      `Buy ${product.name} online in UAE from Vape Stall. Guaranteed 100% authentic with fast same-day delivery across Dubai, Abu Dhabi, Sharjah, Ajman, and all Emirates. Enjoy rich taste, durable performance, and unmatched quality.`}
-                  </p>
-                  <p>
-                    You can Buy {product.name} in UAE with low prices, fast express shipping, and Cash on Delivery (COD) options available across the entire United Arab Emirates.
-                  </p>
+                  {product.description && product.description.trim().startsWith('<') ? (
+                    <div
+                      className="space-y-4 leading-relaxed vap-db-html"
+                      dangerouslySetInnerHTML={{ __html: product.description }}
+                    />
+                  ) : (
+                    <>
+                      <h1 className="text-xl sm:text-2xl font-extrabold text-center text-[#25406f]">
+                        Buy {product.name} in UAE – 100% Authentic Online Vape Store
+                      </h1>
+                      <p>
+                        {product.description ||
+                          `Buy ${product.name} online in UAE from Vape Stall. Guaranteed 100% authentic with fast same-day delivery across Dubai, Abu Dhabi, Sharjah, Ajman, and all Emirates. Enjoy rich taste, durable performance, and unmatched quality.`}
+                      </p>
+                      <p>
+                        You can Buy {product.name} in UAE with low prices, fast express shipping, and Cash on Delivery (COD) options available across the entire United Arab Emirates.
+                      </p>
 
-                  <div className="pt-2">
-                    <h2 className="vap-heading-highlight">
-                      Product Overview
-                    </h2>
-                    <p>
-                      {product.name} is engineered to deliver a seamless vaping experience with high efficiency and robust flavor output. Featuring a precision heating coil, long-lasting battery life, and compact ergonomic design, this device ensures consistent satisfaction from the very first draw to the end of the reservoir.
-                    </p>
-                  </div>
+                      <div className="pt-2">
+                        <h2 className="vap-heading-highlight">
+                          Product Overview
+                        </h2>
+                        <p>
+                          {product.name} is engineered to deliver a seamless vaping experience with high efficiency and robust flavor output. Featuring a precision heating coil, long-lasting battery life, and compact ergonomic design, this device ensures consistent satisfaction from the very first draw to the end of the reservoir.
+                        </p>
+                      </div>
+                    </>
+                  )}
 
                   {/* Available Flavors Section */}
                   <div className="pt-4">
