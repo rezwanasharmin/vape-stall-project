@@ -1,7 +1,10 @@
 // Cloudinary Utility for Vapstall Storefront
 // Ensures responsive image sizing, f_auto, q_auto without using Next.js server-side image optimizer.
 
-const CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'xobokdgm';
+const CLOUD_NAME =
+  process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ||
+  process.env.CLOUDINARY_CLOUD_NAME ||
+  'xobokdgm';
 
 export interface CloudinaryTransformOptions {
   width?: number;
@@ -38,7 +41,6 @@ export function getOptimizedImageUrl(
 
   // If already a full Cloudinary URL
   if (src.includes('res.cloudinary.com')) {
-    // Insert transformation right after /upload/
     if (src.includes('/upload/')) {
       return src.replace('/upload/', `/upload/${transformString}/`);
     }
