@@ -184,24 +184,27 @@ export default function ProductDetailPage() {
       ? [cardImage, product.altImage]
       : [cardImage];
 
-  // Ensure cardImage is strictly the first image, followed by other unique gallery images
+  // Ensure cardImage is strictly the first image, followed by other unique gallery images and flavor images
+  const flavorImagesList = product?.flavorImages ? Object.values(product.flavorImages) : [];
   const safeGallery = cardImage
-    ? [cardImage, ...specificGallery.filter((img) => img && img !== cardImage)]
+    ? [
+        cardImage,
+        ...specificGallery.filter((img) => img && img !== cardImage),
+        ...flavorImagesList.filter((img) => img && img !== cardImage && !specificGallery.includes(img)),
+      ]
     : specificGallery;
 
   const [selectedImageOverride, setSelectedImageOverride] = useState<string | null>(null);
 
   const selectedImage =
-    selectedImageOverride && safeGallery.includes(selectedImageOverride)
-      ? selectedImageOverride
-      : safeGallery[0] || cardImage;
+    selectedImageOverride || safeGallery[0] || cardImage;
 
   const setSelectedImage = (img: string) => {
     setSelectedImageOverride(img);
   };
 
   const [selectedFlavor, setSelectedFlavor] = useState<string>('Select Flavour');
-  const [quantityType, setQuantityType] = useState<'1pc' | '5pc'>('1pc');
+  const [selectedQuantityType, setSelectedQuantityType] = useState<string>('1Pc/1Device');
   const [quantity, setQuantity] = useState<number>(1);
   const [activeTab, setActiveTab] = useState<'description' | 'specification' | 'shipping'>('description');
   const [isWaModalOpen, setIsWaModalOpen] = useState<boolean>(false);
@@ -216,6 +219,9 @@ export default function ProductDetailPage() {
     setSelectedImageOverride(null);
     setCurrentSlideIndex(0);
     setSelectedFlavor('Select Flavour');
+    if (product?.quantityTypes && product.quantityTypes.length > 0) {
+      setSelectedQuantityType(product.quantityTypes[0]);
+    }
   }, [product?.id, product?.handle]);
 
   // Sticky Add-To-Cart trigger
@@ -245,36 +251,41 @@ export default function ProductDetailPage() {
     );
   }
 
-  // Pricing normalization (in case legacy product price was 0.49 instead of 49.00)
+  // Pricing normalization
   const rawPrice = product.price || 49;
   const basePrice = rawPrice < 1 ? rawPrice * 100 : rawPrice;
-  const unitPrice = quantityType === '1pc' ? basePrice : basePrice * 5 - 10;
+  const comparePrice = product.comparePrice || (basePrice > 0 ? (basePrice * 10 - 30) : 450);
+  const isBoxPack = selectedQuantityType.toLowerCase().includes('box') || selectedQuantityType.toLowerCase().includes('10p') || selectedQuantityType.toLowerCase().includes('5p');
+  const unitPrice = isBoxPack ? comparePrice : basePrice;
   const totalPrice = (unitPrice * quantity).toFixed(2);
 
   // Flavor to image mapping
-  const flavorImageMap: Record<string, string> = isVozol
-    ? {
-        'Blueberry Ice': '/images/products/vozol-star-blueberry-ice.png',
-        'Blueberry Watermelon': '/images/products/vozol-star-blueberry-watermelon.png',
-        'Cool Mint': '/images/products/vozol-star-coolmint.png',
-        'Mango Ice': '/images/products/vozol-star-mango-ice.png',
-        'Peach Ice': '/images/products/vozol-star-peach-ice.png',
-        'Strawberry Kiwi': '/images/products/vozol-star-strawberry-kiwi.png',
-      }
-    : isKiefKing
-    ? {
-        'Cola Lime': '/images/products/kief-king-cola-lime-flv.png',
-        'Grape': '/images/products/kief-king-grape.png',
-        'Gum Mint': '/images/products/kief-king-gum-mint.png',
-        'Lemon Lime': '/images/products/kief-king-lemon-lime.png',
-        'Strawberry': '/images/products/kief-king-strawberry.png',
-        'Watermelon': '/images/products/kief-king-watermelon.png',
-      }
-    : isMyle
-    ? {
-        'Frozen Mango': '/images/products/myle-meta-max-frozen-mango.png',
-      }
-    : {};
+  const flavorImageMap: Record<string, string> = {
+    ...(product?.flavorImages || {}),
+    ...(isVozol
+      ? {
+          'Blueberry Ice': '/images/products/vozol-star-blueberry-ice.png',
+          'Blueberry Watermelon': '/images/products/vozol-star-blueberry-watermelon.png',
+          'Cool Mint': '/images/products/vozol-star-coolmint.png',
+          'Mango Ice': '/images/products/vozol-star-mango-ice.png',
+          'Peach Ice': '/images/products/vozol-star-peach-ice.png',
+          'Strawberry Kiwi': '/images/products/vozol-star-strawberry-kiwi.png',
+        }
+      : isKiefKing
+      ? {
+          'Cola Lime': '/images/products/kief-king-cola-lime-flv.png',
+          'Grape': '/images/products/kief-king-grape.png',
+          'Gum Mint': '/images/products/kief-king-gum-mint.png',
+          'Lemon Lime': '/images/products/kief-king-lemon-lime.png',
+          'Strawberry': '/images/products/kief-king-strawberry.png',
+          'Watermelon': '/images/products/kief-king-watermelon.png',
+        }
+      : isMyle
+      ? {
+          'Frozen Mango': '/images/products/myle-meta-max-frozen-mango.png',
+        }
+      : {})
+  };
 
   const handleFlavorChange = (flavor: string) => {
     setSelectedFlavor(flavor);
@@ -302,7 +313,7 @@ export default function ProductDetailPage() {
         price: unitPrice,
       },
       quantity,
-      `${selectedFlavor !== 'Select Flavour' ? selectedFlavor : 'Default'} (${quantityType === '1pc' ? '1Pc/1Device' : '5Pc/1Box'})`
+      `${selectedFlavor !== 'Select Flavour' ? selectedFlavor : 'Default'} (${selectedQuantityType})`
     );
   };
 
@@ -314,7 +325,7 @@ export default function ProductDetailPage() {
 
   const executeWhatsAppOrder = () => {
     const message = encodeURIComponent(
-      `Hello Vape Stall UAE!\nI would like to order:\n- Product: ${product.name}\n- Flavor: ${selectedFlavor}\n- Pack: ${quantityType === '1pc' ? '1Pc/1Device' : '5Pc/1Box'}\n- Quantity: ${quantity}\n- Total Price: Dhs. ${totalPrice}\n- Emirate: ${waCity}\n- Delivery Address: ${waAddress || 'Dubai'}\n\nPlease confirm availability and delivery time.`
+      `Hello Vape Stall UAE!\nI would like to order:\n- Product: ${product.name}\n- Flavor: ${selectedFlavor}\n- Pack: ${selectedQuantityType}\n- Quantity: ${quantity}\n- Total Price: Dhs. ${totalPrice}\n- Emirate: ${waCity}\n- Delivery Address: ${waAddress || 'Dubai'}\n\nPlease confirm availability and delivery time.`
     );
     window.open(`https://wa.me/971551688299?text=${message}`, '_blank');
     setIsWaModalOpen(false);
@@ -454,6 +465,8 @@ export default function ProductDetailPage() {
     ? myleFlavorsList
     : isKiefKing
     ? kiefKingFlavorsList
+    : product.flavors && product.flavors.length > 0
+    ? product.flavors.map((f) => [f, `Authentic ${f} flavor with clean vapor and satisfying taste.`])
     : genericFlavorsList;
 
   const currentSpecsTable: [string, string][] = isVozol
@@ -718,28 +731,26 @@ export default function ProductDetailPage() {
                   QUANTITY TYPE
                 </span>
                 <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setQuantityType('1pc')}
-                    className={`py-2 px-5 rounded-full text-xs font-bold transition-all ${
-                      quantityType === '1pc'
-                        ? 'border border-[#25406F] bg-[#f0f4fa] text-[#25406F]'
-                        : 'border border-slate-300 bg-white text-slate-600 hover:border-slate-400'
-                    }`}
-                  >
-                    1Pc/1Device
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setQuantityType('5pc')}
-                    className={`py-2 px-5 rounded-full text-xs font-bold transition-all ${
-                      quantityType === '5pc'
-                        ? 'border border-[#25406F] bg-[#f0f4fa] text-[#25406F]'
-                        : 'border border-slate-300 bg-white text-slate-600 hover:border-slate-400'
-                    }`}
-                  >
-                    5Pc/1Box
-                  </button>
+                  {(product.quantityTypes && product.quantityTypes.length > 0
+                    ? product.quantityTypes
+                    : ['1Pc/1Device', '10Pc/1Box']
+                  ).map((qt) => {
+                    const isSelected = selectedQuantityType.toLowerCase() === qt.toLowerCase();
+                    return (
+                      <button
+                        key={qt}
+                        type="button"
+                        onClick={() => setSelectedQuantityType(qt)}
+                        className={`py-2 px-5 rounded-full text-xs font-bold transition-all ${
+                          isSelected
+                            ? 'border border-[#25406F] bg-[#f0f4fa] text-[#25406F]'
+                            : 'border border-slate-300 bg-white text-slate-600 hover:border-slate-400'
+                        }`}
+                      >
+                        {qt}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 

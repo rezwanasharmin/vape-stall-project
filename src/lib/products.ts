@@ -30,6 +30,22 @@ export function mapDbProductToFrontend(p: any): Product {
     isOutOfStock: p.is_out_of_stock || false,
     flavors: Array.isArray(p.flavors) ? p.flavors : [],
     quantityTypes: Array.isArray(p.quantity_types) ? p.quantity_types : [],
+    flavorImages: (() => {
+      const map: Record<string, string> = { ...(p.flavor_images || {}) };
+      if (Array.isArray(p.gallery_images) && Array.isArray(p.flavors)) {
+        p.gallery_images.forEach((img: string) => {
+          const lower = img.toLowerCase();
+          p.flavors.forEach((flv: string) => {
+            const cleanFlv = flv.toLowerCase().replace(/[^a-z0-9]/g, '');
+            const cleanImg = lower.replace(/[^a-z0-9]/g, '');
+            if (cleanImg.includes(cleanFlv)) {
+              map[flv] = img;
+            }
+          });
+        });
+      }
+      return map;
+    })(),
     description: p.description_html || p.seo_description || '',
     badge: p.badge || undefined,
   };

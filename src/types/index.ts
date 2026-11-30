@@ -23,6 +23,7 @@ export interface Product {
   inStock: boolean;
   flavors: string[];
   quantityTypes?: string[];
+  flavorImages?: Record<string, string>;
   description: string;
 }
 
