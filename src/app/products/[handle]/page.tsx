@@ -28,6 +28,7 @@ import { ProductCard } from '@/components/product/ProductCard';
 import { FAQSection } from '@/components/home/FAQSection';
 import { Product } from '@/types';
 import { getProductByHandle } from '@/lib/products';
+import { allProductsList } from '@/data/allProducts';
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -85,7 +86,13 @@ export default function ProductDetailPage() {
   }, [slugifiedHandle]);
 
   // Find product across all product sources
-  const allProducts: Product[] = [...products, ...shopProducts, ...offerProducts, ...wellnessAdapted];
+  const allProducts: Product[] = [
+    ...allProductsList,
+    ...products,
+    ...shopProducts,
+    ...offerProducts,
+    ...wellnessAdapted,
+  ];
 
   const product =
     dbProduct ||
@@ -110,19 +117,25 @@ export default function ProductDetailPage() {
         decodedHandle.includes(pName)
       );
     }) ||
-    products[0];
+    null;
 
-  const isVozol =
-    product.handle?.includes('vozol-star-40000') ||
-    product.name?.toLowerCase().includes('vozol star');
+  const isVozol = Boolean(
+    product &&
+      (product.handle?.includes('vozol-star-40000') ||
+        product.name?.toLowerCase().includes('vozol star'))
+  );
 
-  const isKiefKing =
-    product.handle?.includes('kief-king-35000') ||
-    product.name?.toLowerCase().includes('kief king');
+  const isKiefKing = Boolean(
+    product &&
+      (product.handle?.includes('kief-king-35000') ||
+        product.name?.toLowerCase().includes('kief king'))
+  );
 
-  const isMyle =
-    product.handle?.includes('myle-meta-max') ||
-    product.name?.toLowerCase().includes('myle meta max');
+  const isMyle = Boolean(
+    product &&
+      (product.handle?.includes('myle-meta-max') ||
+        product.name?.toLowerCase().includes('myle meta max'))
+  );
 
   const { addToCart, setIsCartOpen } = useCart();
 
@@ -160,13 +173,25 @@ export default function ProductDetailPage() {
     ? myleGallery
     : isKiefKing
     ? kiefKingGallery
-    : product.galleryImages && product.galleryImages.length > 0
+    : product && product.galleryImages && product.galleryImages.length > 0
     ? product.galleryImages
-    : [product.image, product.altImage].filter(Boolean) as string[];
+    : product
+    ? ([product.image, product.altImage].filter(Boolean) as string[])
+    : [];
 
-  const safeGallery = gallery.length > 0 ? gallery : [product.image];
+  const safeGallery = gallery.length > 0 ? gallery : product ? [product.image] : [];
 
-  const [selectedImage, setSelectedImage] = useState<string>(safeGallery[0] || product.image);
+  const [selectedImageOverride, setSelectedImageOverride] = useState<string | null>(null);
+
+  const selectedImage =
+    selectedImageOverride && safeGallery.includes(selectedImageOverride)
+      ? selectedImageOverride
+      : safeGallery[0] || (product ? product.image : '');
+
+  const setSelectedImage = (img: string) => {
+    setSelectedImageOverride(img);
+  };
+
   const [selectedFlavor, setSelectedFlavor] = useState<string>('Select Flavour');
   const [quantityType, setQuantityType] = useState<'1pc' | '5pc'>('1pc');
   const [quantity, setQuantity] = useState<number>(1);
@@ -180,16 +205,10 @@ export default function ProductDetailPage() {
 
   // When product changes, reset selected image to the first in gallery
   useEffect(() => {
-    setSelectedImage(safeGallery[0] || product.image);
+    setSelectedImageOverride(null);
     setCurrentSlideIndex(0);
     setSelectedFlavor('Select Flavour');
-  }, [product.id, product.handle]);
-
-  // Pricing normalization (in case legacy product price was 0.49 instead of 49.00)
-  const rawPrice = product.price || 49;
-  const basePrice = rawPrice < 1 ? rawPrice * 100 : rawPrice;
-  const unitPrice = quantityType === '1pc' ? basePrice : basePrice * 5 - 10;
-  const totalPrice = (unitPrice * quantity).toFixed(2);
+  }, [product?.id, product?.handle]);
 
   // Sticky Add-To-Cart trigger
   const buyRowRef = useRef<HTMLDivElement>(null);
@@ -202,6 +221,27 @@ export default function ProductDetailPage() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  if (!product) {
+    return (
+      <div className="min-h-[80vh] bg-white py-12 animate-pulse">
+        <div className="max-w-[1400px] mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-10">
+          <div className="aspect-square bg-slate-100 rounded-2xl" />
+          <div className="space-y-4">
+            <div className="h-8 bg-slate-100 rounded w-3/4" />
+            <div className="h-6 bg-slate-100 rounded w-1/4" />
+            <div className="h-24 bg-slate-100 rounded w-full" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Pricing normalization (in case legacy product price was 0.49 instead of 49.00)
+  const rawPrice = product.price || 49;
+  const basePrice = rawPrice < 1 ? rawPrice * 100 : rawPrice;
+  const unitPrice = quantityType === '1pc' ? basePrice : basePrice * 5 - 10;
+  const totalPrice = (unitPrice * quantity).toFixed(2);
 
   // Flavor to image mapping
   const flavorImageMap: Record<string, string> = isVozol

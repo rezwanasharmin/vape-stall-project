@@ -100,8 +100,8 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({ product, onClose
     if (p.altImage) rawImages.push(p.altImage);
   }
   const allImages = Array.from(new Set(rawImages.filter(Boolean)));
-  if (allImages.length === 0) {
-    allImages.push('/images/products/kief-king-main.png');
+  if (allImages.length === 0 && (p?.image || p?.img)) {
+    allImages.push(p.image || p.img);
   }
 
   // Extract and clean flavors (filter out "Select Flavour" placeholder)
@@ -206,7 +206,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({ product, onClose
         originalPriceFormatted: comparePrice || undefined,
         rating: p.rating || 5,
         reviewsCount: p.reviewsCount || 50,
-        image: allImages[0] || '/images/products/kief-king-main.png',
+        image: allImages[0] || p?.image || p?.img || '',
         category: p.category || 'Disposable Vape',
         brand: p.brand || title.split(' ')[0],
         inStock: !isSoldOut,
