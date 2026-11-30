@@ -1046,19 +1046,15 @@ function ShopContent() {
                           />
                         </div>
 
-                        {/* Quick View Dark Overlay Pill (Hover State matching Screenshot 4 & 5) */}
+                        {/* Quick View Dark Overlay Pill (Hover State -> Navigates to Product Detail Page) */}
                         <div className="absolute inset-x-0 bottom-0 py-2.5 bg-gradient-to-t from-slate-950/80 via-slate-900/50 to-transparent flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              e.preventDefault();
-                              quickView?.openQuickView(product);
-                            }}
-                            className="text-white text-[11px] font-extrabold tracking-widest uppercase bg-black/60 hover:bg-[#b48648] px-4 py-1.5 rounded-full backdrop-blur-sm transition-all duration-200 shadow-md transform hover:scale-105 cursor-pointer"
+                          <Link
+                            href={`/products/${product.handle}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="text-white text-[11px] font-extrabold tracking-widest uppercase bg-black/60 hover:bg-[#25406F] px-4 py-1.5 rounded-full backdrop-blur-sm transition-all duration-200 shadow-md transform hover:scale-105 cursor-pointer"
                           >
                             QUICK VIEW
-                          </button>
+                          </Link>
                         </div>
                       </div>
 

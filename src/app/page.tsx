@@ -26,11 +26,15 @@ export default async function HomePage() {
   const dbProducts = await getProducts();
   const hasDb = dbProducts && dbProducts.length > 10;
 
-  // Dynamically slice real products from Supabase database
-  const mainProducts = hasDb ? dbProducts.slice(0, 8) : fallbackProducts;
-  const newArrivals = hasDb ? dbProducts.slice(8, 16) : fallbackNewArrivals;
-  const mostPopular = hasDb ? dbProducts.slice(16, 24) : fallbackMostPopular;
-  const topRated = hasDb ? dbProducts.slice(24, 32) : fallbackTopRated;
+  // Dynamically slice real products according to client layout specifications:
+  // - Best Selling: 4 cards
+  // - New Arrivals: 8 cards
+  // - Most Popular: 4 cards
+  // - Top Rated: 4 cards
+  const mainProducts = hasDb ? dbProducts.slice(0, 4) : fallbackProducts.slice(0, 4);
+  const newArrivals = hasDb ? dbProducts.slice(4, 12) : fallbackNewArrivals.slice(0, 8);
+  const mostPopular = hasDb ? dbProducts.slice(12, 16) : fallbackMostPopular.slice(0, 4);
+  const topRated = hasDb ? dbProducts.slice(16, 20) : fallbackTopRated.slice(0, 4);
 
   return (
     <div>
