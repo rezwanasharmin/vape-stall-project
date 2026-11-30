@@ -1,8 +1,19 @@
 import { supabase } from '@/lib/supabase';
 import { Product } from '@/types';
-import { products as localProducts } from '@/data/products';
-import { shopProducts as localShopProducts } from '@/data/shopProducts';
-import { offerProducts as localOfferProducts } from '@/data/offerProducts';
+import { allProductsList } from '@/data/allProducts';
+import orderedSheetHandles from '@/data/orderedSheetHandles.json';
+
+const handleOrderMap = new Map<string, number>(
+  (orderedSheetHandles as string[]).map((h, i) => [h.toLowerCase(), i])
+);
+
+export function sortBySheetOrder(items: Product[]): Product[] {
+  return [...items].sort((a, b) => {
+    const oA = handleOrderMap.has(a.handle.toLowerCase()) ? handleOrderMap.get(a.handle.toLowerCase())! : 9999;
+    const oB = handleOrderMap.has(b.handle.toLowerCase()) ? handleOrderMap.get(b.handle.toLowerCase())! : 9999;
+    return oA - oB;
+  });
+}
 
 export function mapDbProductToFrontend(p: any): Product {
   const price = Number(p.price) || 0;
@@ -59,17 +70,17 @@ export async function getProducts(): Promise<Product[]> {
   try {
     const { data, error } = await supabase
       .from('products')
-      .select('*')
-      .order('id', { ascending: true });
+      .select('*');
 
     if (error || !data || data.length === 0) {
-      return [...localProducts, ...localShopProducts];
+      return sortBySheetOrder(allProductsList);
     }
 
-    return data.map(mapDbProductToFrontend);
+    const mapped = data.map(mapDbProductToFrontend);
+    return sortBySheetOrder(mapped);
   } catch (err) {
     console.error('Failed to fetch products from Supabase, using local fallback:', err);
-    return [...localProducts, ...localShopProducts];
+    return sortBySheetOrder(allProductsList);
   }
 }
 
@@ -89,8 +100,7 @@ export async function getProductByHandle(handle: string): Promise<{ product: Pro
 
     if (productError || !productData) {
       // Fallback search across local products
-      const allLocal = [...localProducts, ...localShopProducts, ...localOfferProducts];
-      const found = allLocal.find(p => p.handle.toLowerCase() === cleanHandle) || null;
+      const found = allProductsList.find(p => p.handle.toLowerCase() === cleanHandle) || null;
       return { product: found, variants: [] };
     }
 
