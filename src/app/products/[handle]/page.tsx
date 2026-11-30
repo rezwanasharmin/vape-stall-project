@@ -167,26 +167,34 @@ export default function ProductDetailPage() {
     '/images/products/buy-myle-meta-max-18000-puff-50mg-disposable-vape-in-uae-alt.png',
   ];
 
-  const gallery = isVozol
-    ? vozolGallery
-    : isMyle
-    ? myleGallery
-    : isKiefKing
-    ? kiefKingGallery
-    : product && product.galleryImages && product.galleryImages.length > 0
-    ? product.galleryImages
-    : product
-    ? ([product.image, product.altImage].filter(Boolean) as string[])
-    : [];
+  // The first image MUST ALWAYS be the exact image from the card (product.image)
+  const cardImage = product?.image || '';
 
-  const safeGallery = gallery.length > 0 ? gallery : product ? [product.image] : [];
+  // Specific additional flavor images if available for this specific product
+  const specificGallery =
+    product?.handle?.includes('vozol-star-40000')
+      ? vozolGallery
+      : product?.handle?.includes('kief-king-35000')
+      ? kiefKingGallery
+      : product?.handle?.includes('myle-meta-max')
+      ? myleGallery
+      : product?.galleryImages && product.galleryImages.length > 0
+      ? product.galleryImages
+      : product?.altImage
+      ? [cardImage, product.altImage]
+      : [cardImage];
+
+  // Ensure cardImage is strictly the first image, followed by other unique gallery images
+  const safeGallery = cardImage
+    ? [cardImage, ...specificGallery.filter((img) => img && img !== cardImage)]
+    : specificGallery;
 
   const [selectedImageOverride, setSelectedImageOverride] = useState<string | null>(null);
 
   const selectedImage =
     selectedImageOverride && safeGallery.includes(selectedImageOverride)
       ? selectedImageOverride
-      : safeGallery[0] || (product ? product.image : '');
+      : safeGallery[0] || cardImage;
 
   const setSelectedImage = (img: string) => {
     setSelectedImageOverride(img);

@@ -93,17 +93,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onQuickView }
           )}
         </Link>
 
-        {/* Quick View Bar (Slides up on hover -> Opens Quick View Modal) */}
-        <button
-          type="button"
-          onClick={handleOpenQuickView}
-          className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-[#25406F]/95 via-[#25406F]/75 to-transparent pt-6 sm:pt-8 pb-2 sm:pb-3 px-2 sm:px-3 flex items-center justify-center translate-y-full group-hover:translate-y-0 transition-transform duration-300 z-10 cursor-pointer border-0"
-          aria-label={`Quick View ${product.name}`}
+        {/* Quick View Bar (Slides up on hover -> Navigates to Product Detail Page) */}
+        <Link
+          href={productUrl}
+          onClick={(e) => e.stopPropagation()}
+          className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-[#25406F]/95 via-[#25406F]/75 to-transparent pt-6 sm:pt-8 pb-2 sm:pb-3 px-2 sm:px-3 flex items-center justify-center translate-y-full group-hover:translate-y-0 transition-transform duration-300 z-10 cursor-pointer"
+          aria-label={`View ${product.name}`}
         >
           <span className="text-white text-[11px] sm:text-[12px] font-bold tracking-widest uppercase drop-shadow-sm">
             Quick View
           </span>
-        </button>
+        </Link>
       </div>
 
       {/* Product Information */}
