@@ -12,13 +12,8 @@ import { WellnessSection } from '@/components/home/WellnessSection';
 import { FAQSection } from '@/components/home/FAQSection';
 import { OfficialStatusSection } from '@/components/home/OfficialStatusSection';
 import { InsightsSection } from '@/components/home/InsightsSection';
-import { getProducts } from '@/lib/products';
-import {
-  products as fallbackProducts,
-  newArrivalProducts as fallbackNewArrivals,
-  mostPopularProducts as fallbackMostPopular,
-  topRatedProducts as fallbackTopRated,
-} from '@/data/products';
+import { getProducts, sortBySheetOrder } from '@/lib/products';
+import { allProductsList } from '@/data/allProducts';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,10 +26,11 @@ export default async function HomePage() {
   // - New Arrivals: 8 cards
   // - Most Popular: 4 cards
   // - Top Rated: 4 cards
-  const mainProducts = hasDb ? dbProducts.slice(0, 4) : fallbackProducts.slice(0, 4);
-  const newArrivals = hasDb ? dbProducts.slice(4, 12) : fallbackNewArrivals.slice(0, 8);
-  const mostPopular = hasDb ? dbProducts.slice(12, 16) : fallbackMostPopular.slice(0, 4);
-  const topRated = hasDb ? dbProducts.slice(16, 20) : fallbackTopRated.slice(0, 4);
+  const fallbackList = sortBySheetOrder(allProductsList);
+  const mainProducts = hasDb ? dbProducts.slice(0, 4) : fallbackList.slice(0, 4);
+  const newArrivals = hasDb ? dbProducts.slice(4, 12) : fallbackList.slice(4, 12);
+  const mostPopular = hasDb ? dbProducts.slice(12, 16) : fallbackList.slice(12, 16);
+  const topRated = hasDb ? dbProducts.slice(16, 20) : fallbackList.slice(16, 20);
 
   return (
     <div>

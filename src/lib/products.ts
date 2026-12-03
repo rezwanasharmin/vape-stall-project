@@ -116,8 +116,8 @@ export async function getProductByHandle(handle: string): Promise<{ product: Pro
     };
   } catch (err) {
     console.error('Failed to fetch product from Supabase:', err);
-    const allLocal = [...localProducts, ...localShopProducts, ...localOfferProducts];
-    const found = allLocal.find(p => p.handle.toLowerCase() === handle.toLowerCase()) || null;
+    const cleanHandle = handle.trim().toLowerCase();
+    const found = allProductsList.find(p => p.handle.toLowerCase() === cleanHandle) || null;
     return { product: found, variants: [] };
   }
 }

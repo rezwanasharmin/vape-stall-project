@@ -4,9 +4,8 @@ import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useSearchParams, useParams, usePathname } from 'next/navigation';
-import { shopProducts } from '@/data/shopProducts';
-import { offerProducts } from '@/data/offerProducts';
-import { getProducts } from '@/lib/products';
+import { allProductsList } from '@/data/allProducts';
+import { getProducts, sortBySheetOrder } from '@/lib/products';
 import { Product } from '@/types';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
@@ -70,7 +69,7 @@ function ShopContent() {
   }, []);
 
   const baseProducts = useMemo(() => {
-    const list = supabaseProducts.length > 0 ? supabaseProducts : (isOffersCollection ? offerProducts : shopProducts);
+    const list = supabaseProducts.length > 0 ? supabaseProducts : sortBySheetOrder(allProductsList);
     return isOffersCollection
       ? list.filter((p) => p.badge === 'Offer' || p.badge === 'Sale' || (p.comparePrice && p.comparePrice > p.price))
       : list;

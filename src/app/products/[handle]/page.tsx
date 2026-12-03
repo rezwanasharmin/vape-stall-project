@@ -19,9 +19,6 @@ import {
   X,
   ZoomIn,
 } from 'lucide-react';
-import { products } from '@/data/products';
-import { shopProducts } from '@/data/shopProducts';
-import { offerProducts } from '@/data/offerProducts';
 import { leftProducts, rightProducts, WellnessProduct } from '@/components/home/WellnessSection';
 import { useCart } from '@/context/CartContext';
 import { ProductCard } from '@/components/product/ProductCard';
@@ -88,9 +85,6 @@ export default function ProductDetailPage() {
   // Find product across all product sources
   const allProducts: Product[] = [
     ...allProductsList,
-    ...products,
-    ...shopProducts,
-    ...offerProducts,
     ...wellnessAdapted,
   ];
 
