@@ -1,0 +1,66 @@
+const fs = require('fs');
+
+const extracted = JSON.parse(fs.readFileSync('scripts/p85_extracted_data.json', 'utf8'));
+const handle = 'buy-pod-salt-evolve-650mah-battery-uae';
+
+const toCloudinary = (url) => `https://res.cloudinary.com/xobokdgm/image/fetch/f_auto,q_auto/${encodeURIComponent(url)}`;
+
+const heroImg = toCloudinary('https://cdn.shopify.com/s/files/1/0794/2737/1238/files/Buy_PodSalt_Evolve_650mAh_battery_in_UAE.png?v=1791402728');
+const withBoxImg = toCloudinary('https://cdn.shopify.com/s/files/1/0794/2737/1238/files/Pod_Salt_Evolve_650mAh_battery_with_box.png?v=1785182491');
+const boxImg = toCloudinary('https://cdn.shopify.com/s/files/1/0794/2737/1238/files/Pod_Salt_Evolve_650mAh_battery_box.png?v=1785182527');
+
+const galleryImages = [
+  heroImg,
+  withBoxImg,
+  boxImg
+];
+
+const quantityTypes = [...new Set(extracted.variants.map(v => v.opt1Value).filter(Boolean))];
+
+const filePath = 'src/data/allProducts.ts';
+const content = fs.readFileSync(filePath, 'utf8');
+
+const prefix = 'export const allProductsList: Product[] = ';
+const startIdx = content.indexOf(prefix);
+if (startIdx === -1) {
+  console.error('Could not find allProductsList in', filePath);
+  process.exit(1);
+}
+
+const jsonStr = content.substring(startIdx + prefix.length).trim().replace(/;$/, '');
+const products = JSON.parse(jsonStr);
+
+const idx = products.findIndex(p => p.handle === handle);
+if (idx === -1) {
+  console.error('Product not found in allProductsList:', handle);
+  process.exit(1);
+}
+
+console.log(`Found ${handle} at index ${idx} (id: ${products[idx].id})`);
+
+products[idx] = {
+  ...products[idx],
+  name: extracted.product.title,
+  price: 25,
+  priceFormatted: 'Dhs. 25.00',
+  comparePrice: null,
+  comparePriceFormatted: null,
+  savingsFormatted: null,
+  rating: 4.8,
+  reviewsCount: 65,
+  image: heroImg,
+  altImage: withBoxImg,
+  galleryImages,
+  category: 'Pods System',
+  brand: 'Pod Salt',
+  inStock: true,
+  isOutOfStock: false,
+  flavors: [],
+  quantityTypes,
+  flavorImages: {},
+  description: extracted.product.description_html
+};
+
+const updatedContent = content.substring(0, startIdx + prefix.length) + JSON.stringify(products, null, 2) + ';\n';
+fs.writeFileSync(filePath, updatedContent, 'utf8');
+console.log('Successfully updated', filePath, 'for Product #85:', handle);
