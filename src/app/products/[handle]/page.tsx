@@ -166,14 +166,14 @@ export default function ProductDetailPage() {
 
   // Specific additional flavor images if available for this specific product
   const specificGallery =
-    product?.handle?.includes('vozol-star-40000')
+    product?.galleryImages && product.galleryImages.length > 0
+      ? product.galleryImages
+      : product?.handle?.includes('vozol-star-40000')
       ? vozolGallery
       : product?.handle?.includes('kief-king-35000')
       ? kiefKingGallery
       : product?.handle?.includes('myle-meta-max')
       ? myleGallery
-      : product?.galleryImages && product.galleryImages.length > 0
-      ? product.galleryImages
       : product?.altImage
       ? [cardImage, product.altImage]
       : [cardImage];
@@ -255,7 +255,6 @@ export default function ProductDetailPage() {
 
   // Flavor to image mapping
   const flavorImageMap: Record<string, string> = {
-    ...(product?.flavorImages || {}),
     ...(isVozol
       ? {
           'Blueberry Ice': '/images/products/vozol-star-blueberry-ice.png',
@@ -278,7 +277,8 @@ export default function ProductDetailPage() {
       ? {
           'Frozen Mango': '/images/products/myle-meta-max-frozen-mango.png',
         }
-      : {})
+      : {}),
+    ...(product?.flavorImages || {}),
   };
 
   const handleFlavorChange = (flavor: string) => {
@@ -453,15 +453,16 @@ export default function ProductDetailPage() {
     ['Safety Safeguards', 'Short-circuit protection, overcharge cutoff, anti-leak design'],
   ];
 
-  const currentFlavorsList: [string, string][] = isVozol
-    ? vozolFlavorsList
-    : isMyle
-    ? myleFlavorsList
-    : isKiefKing
-    ? kiefKingFlavorsList
-    : product.flavors && product.flavors.length > 0
-    ? product.flavors.map((f) => [f, `Authentic ${f} flavor with clean vapor and satisfying taste.`])
-    : genericFlavorsList;
+  const currentFlavorsList: [string, string][] =
+    product.flavors && product.flavors.length > 0
+      ? product.flavors.map((f) => [f, `Authentic ${f} flavor with clean vapor and satisfying taste.`])
+      : isVozol
+      ? vozolFlavorsList
+      : isMyle
+      ? myleFlavorsList
+      : isKiefKing
+      ? kiefKingFlavorsList
+      : genericFlavorsList;
 
   const currentSpecsTable: [string, string][] = isVozol
     ? vozolSpecsTable
